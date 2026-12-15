@@ -9,9 +9,25 @@
   const nameInput = $('name');
   const countField = $('count-field');
   const countSelect = $('guestCount');
+  const translations = JSON.parse($('translations').textContent);
+  let language = 'pl';
+
+  const t = (key, values = {}) => Object.entries(values).reduce(
+    (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+    translations[language][key]
+  );
+  const setText = (element, key) => {
+    element.dataset.i18n = key;
+    element.textContent = t(key);
+  };
+  const guestLabel = (count) => {
+    const category = new Intl.PluralRules(language).select(count);
+    const key = category === 'one' ? 'guestOne' : category === 'few' ? 'guestFew' : 'guestOther';
+    return t(key, { count });
+  };
 
   for (let i = 1; i <= max; i++) {
-    countSelect.add(new Option(i === 1 ? '1 kişi' : `${i} kişi`, String(i)));
+    countSelect.add(new Option(guestLabel(i), String(i)));
   }
 
   const attending = () => (form.querySelector('input[name=attending]:checked') || {}).value;
@@ -33,7 +49,7 @@
     const setUi = (on) => {
       musicBtn.classList.toggle('on', on);
       musicBtn.setAttribute('aria-pressed', String(on));
-      $('music-label').textContent = on ? 'Müziği kapat' : 'Müziği aç';
+      setText($('music-label'), on ? 'musicOff' : 'musicOn');
     };
     const play = () => {
       if (!controls) { wantPlay = true; return; }
@@ -169,7 +185,7 @@
     p1.classList.add('openable');
     p1.setAttribute('role', 'button');
     p1.setAttribute('tabindex', '0');
-    p1.setAttribute('aria-label', 'Davetiyeyi aç');
+    p1.setAttribute('aria-label', t('openInvitation'));
     p1.addEventListener('click', unfold);
     p1.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unfold(); }
@@ -203,9 +219,6 @@
 
   // Personal link (?ad=Name): greeting and prefilled name. Remember this device's last answer.
   if (invitedAs) {
-    const greet = $('greeting');
-    greet.textContent = `Sevgili ${invitedAs},`;
-    greet.hidden = false;
     nameInput.value = invitedAs;
   }
   try {
@@ -226,10 +239,7 @@
   }
 
   function showThanks(isAttending) {
-    $('thanks-title').textContent = 'Teşekkürler!';
-    $('thanks-text').textContent = isAttending
-      ? 'Katılım bildiriminiz bize ulaştı. Sizi aramızda görmek için sabırsızlanıyoruz.'
-      : 'Yanıtınız bize ulaştı. Aramızda olamayacak olsanız da düşünceniz için teşekkür ederiz.';
+    setText($('thanks-text'), isAttending ? 'thanksYes' : 'thanksNo');
     form.hidden = true;
     $('thanks').hidden = false;
   }
@@ -240,12 +250,14 @@
   });
 
   function clearErrors() {
-    form.querySelectorAll('.error').forEach((e) => { e.textContent = ''; });
-    $('form-error').textContent = '';
+    form.querySelectorAll('.error').forEach((e) => {
+      e.textContent = '';
+      delete e.dataset.i18n;
+    });
   }
-  function setError(field, msg) {
+  function setError(field, key) {
     const el = form.querySelector(`.error[data-for="${field}"]`);
-    if (el) el.textContent = msg;
+    if (el) setText(el, key);
   }
 
   form.addEventListener('submit', async (e) => {
@@ -253,8 +265,8 @@
     clearErrors();
     const att = attending();
     let bad = false;
-    if (!nameInput.value.trim()) { setError('name', 'Lütfen adınızı ve soyadınızı yazın.'); bad = true; }
-    if (!att) { setError('attending', 'Lütfen katılıp katılmayacağınızı seçin.'); bad = true; }
+    if (!nameInput.value.trim()) { setError('name', 'nameError'); bad = true; }
+    if (!att) { setError('attending', 'attendingError'); bad = true; }
     if (bad) return;
 
     const btn = $('submit');
@@ -287,14 +299,46 @@
         showThanks(payload.attending);
         $('thanks').scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else if (data.error === 'name' || data.error === 'attending' || data.error === 'guestCount') {
-        $('form-error').textContent = 'Lütfen formu kontrol edip tekrar deneyin.';
+        setText($('form-error'), 'formReviewError');
       } else {
-        $('form-error').textContent = 'Bir hata oluştu. Lütfen tekrar deneyin.';
+        setText($('form-error'), 'serverError');
       }
     } catch {
-      $('form-error').textContent = 'Bağlantı hatası. Lütfen tekrar deneyin.';
+      setText($('form-error'), 'connectionError');
     } finally {
       btn.disabled = false;
     }
   });
+
+  function setLanguage(nextLanguage) {
+    language = nextLanguage;
+    document.documentElement.lang = language === 'pl' ? 'pl' : 'en-US';
+    document.querySelectorAll('[data-i18n]').forEach((element) => {
+      element.textContent = t(element.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-content]').forEach((element) => {
+      element.content = t(element.dataset.i18nContent);
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+      element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
+    });
+    document.querySelector('meta[property="og:locale"]').content = language === 'pl' ? 'pl_PL' : 'en_US';
+    document.querySelector('meta[property="og:locale:alternate"]').content = language === 'pl' ? 'en_US' : 'pl_PL';
+    for (const option of countSelect.options) {
+      option.textContent = guestLabel(Number(option.value));
+    }
+    if (invitedAs) {
+      $('greeting').textContent = t('greeting', { name: invitedAs });
+      $('greeting').hidden = false;
+    }
+    document.querySelectorAll('[data-language]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.language === language));
+    });
+  }
+
+  document.querySelectorAll('[data-language]').forEach((button) => {
+    button.addEventListener('click', () => setLanguage(button.dataset.language));
+  });
+  setLanguage('pl');
+  $('language-switcher').hidden = false;
 })();

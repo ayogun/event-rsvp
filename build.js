@@ -21,13 +21,33 @@ const siteUrl = (config.siteUrl || '').replace(/\/+$/, '');
 const absolute = (u) => (/^https?:\/\//.test(u) ? u : siteUrl ? `${siteUrl}/${u.replace(/^\/+/, '')}` : '');
 const ogImage = config.ogImage ? absolute(config.ogImage) : '';
 
+const translations = {};
+for (const [language, locale] of Object.entries({ pl: 'pl-PL', en: 'en-US' })) {
+  const dateText = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' })
+    .format(new Date(`${config.date}T00:00:00Z`));
+  const rsvpDeadline = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' })
+    .format(new Date(`${config.rsvpDeadline}T00:00:00Z`));
+  const copy = config.translations[language];
+  translations[language] = {
+    ...copy,
+    dateText,
+    notes: copy.notes.replace('{rsvpDeadline}', rsvpDeadline),
+    ogDescription: copy.ogDescription
+      .replace('{dateText}', dateText)
+      .replace('{venueName}', config.venueName)
+      .replace('{venueAddress}', config.venueAddress),
+  };
+}
+
 const vars = {
   ...config,
+  ...translations.pl,
   brideNameHtml: capWords(config.brideName),
   groomNameHtml: capWords(config.groomName),
   ogUrlTag: siteUrl ? `<meta property="og:url" content="${esc(siteUrl + '/')}">` : '',
   ogImageTag: ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : '',
-  startISO: `${config.date}T${config.time}:00+03:00`,
+  translationsTag: `<script id="translations" type="application/json">${JSON.stringify(translations).replace(/</g, '\\u003c')}</script>`,
+  startISO: `${config.date}T${config.time}:00${config.utcOffset}`,
 };
 
 const template = fs.readFileSync(path.join(__dirname, 'views', 'invitation.html'), 'utf8');

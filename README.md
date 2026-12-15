@@ -1,11 +1,15 @@
 # event-rsvp
 
-Turkish wedding invitation (scroll-unfolding letter, gold-foil cover, background music) with an RSVP form.
+Polish / English wedding invitation (scroll-unfolding letter, gold-foil cover, background music) with an RSVP form.
 Static site on GitHub Pages; answers are saved to a Google Sheet through a small Google Apps Script.
+Polish is the default language. Use the US-flag **English** button to switch the entire invitation and RSVP form to American English, or **Polski** to switch back. Switching languages preserves entered answers.
 
 ## Edit the content
 
-All texts, names, date, venue and settings are in `config.js`. After any change:
+Names, date, venue and settings are in `config.js`; localized copy is in `translations.pl` and `translations.en`.
+Dates are formatted automatically for each language. Set `date` and `rsvpDeadline` as `YYYY-MM-DD`, and `time` in 24-hour format.
+`utcOffset` must match Poland's local time on the wedding date (`+02:00` in summer, `+01:00` in winter), so the countdown uses the correct instant.
+Link previews use Polish by default. After any change:
 
 ```sh
 npm run build      # renders docs/index.html
