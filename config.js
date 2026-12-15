@@ -9,7 +9,7 @@ module.exports = {
 
   // ISO date + 24h time in Poland (Europe/Warsaw; UTC+02:00 in July).
   date: '2027-07-03',
-  time: '19:00',
+  time: '18:00',
   utcOffset: '+02:00',
 
   venueName: 'Sala Weselna "U Smolenia"',
