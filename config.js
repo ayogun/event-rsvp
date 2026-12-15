@@ -4,6 +4,8 @@ module.exports = {
   groomName: 'Ali Yiğit',
   brideFull: 'Anna Herzog',
   groomFull: 'Ali Yiğit Ogun',
+  bridePhone: '+48 728 955 626',
+  groomPhone: '+48 886 332 374',
 
   // ISO date + 24h time in Poland (Europe/Warsaw; UTC+02:00 in July).
   date: '2027-07-03',
@@ -39,6 +41,8 @@ module.exports = {
       seconds: 'Sekundy',
       rsvpLink: 'Potwierdź obecność',
       rsvpTitle: 'Potwierdzenie obecności',
+      contactTitle: 'Kontakt',
+      contactText: 'W razie pytań zadzwoń do nas.',
       notes: 'Prosimy o potwierdzenie obecności do {rsvpDeadline}.',
       nameLabel: 'Imię i nazwisko *',
       attendanceLabel: 'Czy weźmiesz udział? *',
@@ -84,6 +88,8 @@ module.exports = {
       seconds: 'Seconds',
       rsvpLink: 'RSVP Form',
       rsvpTitle: 'RSVP',
+      contactTitle: 'Contact',
+      contactText: 'If you have any questions, feel free to call us.',
       notes: 'Please RSVP by {rsvpDeadline}.',
       nameLabel: 'Full name *',
       attendanceLabel: 'Will you attend? *',

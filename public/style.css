@@ -223,6 +223,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .thanks h3 { font-size: 1.9rem; color: var(--accent-dark); margin-bottom: .5rem; }
 
+.contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.contact-links a { flex: 1 1 210px; padding: .75rem 1rem; letter-spacing: normal; }
+.contact-links span { display: block; white-space: nowrap; }
+
 footer { text-align: center; padding: 2rem 1rem 3rem; font-size: 2rem; color: var(--accent-dark); }
 
 /* Background music toggle */

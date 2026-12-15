@@ -7,6 +7,7 @@ Polish is the default language. Use the US-flag **English** button to switch the
 ## Edit the content
 
 Names, date, venue and settings are in `config.js`; localized copy is in `translations.pl` and `translations.en`.
+Set `bridePhone` and `groomPhone` to display tap-to-call numbers in the bilingual contact section.
 Dates are formatted automatically for each language. Set `date` and `rsvpDeadline` as `YYYY-MM-DD`, and `time` in 24-hour format.
 `utcOffset` must match Poland's local time on the wedding date (`+02:00` in summer, `+01:00` in winter), so the countdown uses the correct instant.
 Link previews use Polish by default. After any change:
@@ -44,4 +45,4 @@ Useful formulas (put them in another sheet):
 
 ## Privacy
 
-The repository and site are public: names, date and venue are visible to anyone with the link. The Sheet itself stays private to your Google account.
+The repository and site are public: names, date, venue and contact phone numbers are visible to anyone with the link. The Sheet itself stays private to your Google account.

@@ -44,6 +44,8 @@ const vars = {
   ...translations.pl,
   brideNameHtml: capWords(config.brideName),
   groomNameHtml: capWords(config.groomName),
+  bridePhoneHref: `tel:${config.bridePhone.replace(/\s+/g, '')}`,
+  groomPhoneHref: `tel:${config.groomPhone.replace(/\s+/g, '')}`,
   ogUrlTag: siteUrl ? `<meta property="og:url" content="${esc(siteUrl + '/')}">` : '',
   ogImageTag: ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : '',
   translationsTag: `<script id="translations" type="application/json">${JSON.stringify(translations).replace(/</g, '\\u003c')}</script>`,
